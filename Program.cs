@@ -34,13 +34,25 @@ builder.Services
 // 4. Build the application
 var app = builder.Build();
 
-// Seed initial State and City data
+// Seed initial data and roles
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider
-        .GetRequiredService<ApplicationDbContext>();
+    var services = scope.ServiceProvider;
 
+
+    var context = services.GetRequiredService<ApplicationDbContext>();
+
+    // Seed States and Cities
     await DbSeeder.SeedStatesAndCitiesAsync(context);
+
+    // Seed Admin and User roles
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
+    await RoleSeeder.SeedRolesAsync(roleManager);
+
+    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+
+    await AdminSeeder.SeedAdminAsync(userManager, builder.Configuration);
 }
 
 // 5. Configure HTTP request pipeline

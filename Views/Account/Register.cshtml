@@ -1,38 +1,192 @@
-﻿
-@model Height8.RegistrationManagement.ViewModels.RegisterViewModel
+﻿@model Height8.RegistrationManagement.ViewModels.RegisterViewModel
 
 @{
     ViewData["Title"] = "Register";
 }
 
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
+
     <h2>Create Account</h2>
-    <p class="text-muted">Register to get started.</p>
+    <p class="text-muted">Fill in your details to register.</p>
 
-    <form asp-controller="Account" asp-action="Register" method="post">
+    <form asp-controller="Account"
+          asp-action="Register"
+          method="post"
+          enctype="multipart/form-data">
+
         @Html.AntiForgeryToken()
-        <div class="mb-3">
-            <label asp-for="Username" class="form-label"></label>
-            <input asp-for="Username" class="form-control" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <h4 class="mt-4">Account Details</h4>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control" />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" class="form-control" />
+        <h4 class="mt-4">Personal Details</h4>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="DateOfBirth" class="form-label"></label>
+                <input asp-for="DateOfBirth" type="date" class="form-control" />
+                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Gender" class="form-label"></label>
+
+                <div>
+                    <input asp-for="Gender" type="radio" value="Male" id="genderMale" />
+                    <label for="genderMale">Male</label>
+
+                    <input asp-for="Gender" type="radio" value="Female" id="genderFemale" class="ms-3" />
+                    <label for="genderFemale">Female</label>
+
+                    <input asp-for="Gender" type="radio" value="Other" id="genderOther" class="ms-3" />
+                    <label for="genderOther">Other</label>
+                </div>
+
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Hobbies</label>
+
+                <div>
+                    <input type="checkbox" name="Hobbies" value="Reading" id="hobbyReading" />
+                    <label for="hobbyReading">Reading</label>
+
+                    <input type="checkbox" name="Hobbies" value="Sports" id="hobbySports" class="ms-2" />
+                    <label for="hobbySports">Sports</label>
+
+                    <input type="checkbox" name="Hobbies" value="Music" id="hobbyMusic" class="ms-2" />
+                    <label for="hobbyMusic">Music</label>
+
+                    <input type="checkbox" name="Hobbies" value="Travel" id="hobbyTravel" class="ms-2" />
+                    <label for="hobbyTravel">Travel</label>
+                </div>
+
+                <span asp-validation-for="Hobbies" class="text-danger"></span>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="ConfirmPassword" class="form-label"></label>
-            <input asp-for="ConfirmPassword" class="form-control" />
-        </div>
+        <h4 class="mt-4">Address Details</h4>
 
         <div class="mb-3">
-            <label asp-for="Name" class="form-label"></label>
-            <input asp-for="Name" class="form-control" />
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address" class="form-control"></textarea>
+            <span asp-validation-for="Address" class="text-danger"></span>
         </div>
 
-        <button type="submit" class="btn btn-primary">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="StateId" class="form-label">State</label>
+                <select asp-for="StateId"
+                        asp-items="ViewBag.States"
+                        class="form-select">
+
+                    <option value="">Select State</option>
+
+                </select>
+                <span asp-validation-for="StateId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="CityId" class="form-label">City</label>
+
+                <select asp-for="CityId" class="form-select" disabled>
+                    <option value="">Select State First</option>
+                </select>
+
+                <span asp-validation-for="CityId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Pincode" class="form-label"></label>
+                <input asp-for="Pincode" class="form-control" />
+                <span asp-validation-for="Pincode" class="text-danger"></span>
+            </div>
+        </div>
+
+        <h4 class="mt-4">Documents</h4>
+
+        <div class="mb-3">
+            <label asp-for="Documents" class="form-label"></label>
+            <input asp-for="Documents" type="file" multiple class="form-control" />
+            <span asp-validation-for="Documents" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">
             Register
         </button>
+
     </form>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const stateDropdown = document.getElementById("StateId");
+        const cityDropdown = document.getElementById("CityId");
+
+        stateDropdown.addEventListener("change", async function () {
+
+            const stateId = this.value;
+
+            cityDropdown.innerHTML =
+                '<option value="">Loading cities...</option>';
+
+            cityDropdown.disabled = true;
+
+            if (!stateId) {
+                cityDropdown.innerHTML =
+                    '<option value="">Select State First</option>';
+                return;
+            }
+
+            const response = await fetch(
+                `/Account/GetCities?stateId=${stateId}`
+            );
+
+            const cities = await response.json();
+
+            cityDropdown.innerHTML =
+                '<option value="">Select City</option>';
+
+            cities.forEach(city => {
+                const option = document.createElement("option");
+
+                option.value = city.id;
+                option.textContent = city.name;
+
+                cityDropdown.appendChild(option);
+            });
+
+            cityDropdown.disabled = false;
+        });
+    </script>
+}

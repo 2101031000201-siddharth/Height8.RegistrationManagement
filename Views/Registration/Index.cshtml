@@ -1,0 +1,129 @@
+﻿@model IEnumerable<Height8.RegistrationManagement.Models.Registration>
+
+@{
+    ViewData["Title"] = "My Registrations";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int pageSize = ViewBag.PageSize;
+    int[] allowedPageSizes = ViewBag.AllowedPageSizes;
+}
+
+<div class="container mt-4">
+    <h2>My Registrations</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You don't have any registrations yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Date of Birth</th>
+                        <th>Gender</th>
+                        <th>State</th>
+                        <th>City</th>
+                        <th>Pincode</th>
+                        <th>Hobbies</th>
+                        <th>Documents</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var registration in Model)
+                    {
+                        <tr>
+                            <td>@registration.Name</td>
+                            <td>@registration.DateOfBirth.ToString("dd-MM-yyyy")</td>
+                            <td>@registration.Gender</td>
+                            <td>@registration.State.Name</td>
+                            <td>@registration.City.Name</td>
+                            <td>@registration.Pincode</td>
+                            <td>@registration.Hobbies</td>
+                            <td>@registration.Documents.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        
+<div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-3">
+
+    <!-- Page Size Dropdown -->
+    <form asp-controller="Registration"
+          asp-action="Index"
+          method="get">
+
+        <input type="hidden" name="pageNumber" value="1" />
+
+        <label for="pageSize">Records per page:</label>
+
+        <select id="pageSize"
+                name="pageSize"
+                class="form-select d-inline-block w-auto"
+                >
+
+            @foreach (var size in allowedPageSizes)
+            {
+                <option value="@size"
+                        selected="@(size == pageSize)">
+                    @size
+                </option>
+            }
+
+        </select>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Apply
+                </button>
+    </form>
+
+    <!-- Pagination Navigation -->
+    @if (totalPages > 1)
+    {
+        <nav>
+            <ul class="pagination mb-0">
+
+                <!-- Previous Button -->
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@(currentPage - 1)"
+                       asp-route-pageSize="@pageSize">
+                        Previous
+                    </a>
+                </li>
+
+                <!-- Page Numbers -->
+                @for (int page = 1; page <= totalPages; page++)
+                {
+                    <li class="page-item @(page == currentPage ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pageNumber="@(page)"
+                           asp-route-pageSize="@pageSize">
+                            @(page)
+                        </a>
+                    </li>
+                }
+
+                <!-- Next Button -->
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@(currentPage + 1)"
+                       asp-route-pageSize="@pageSize">
+                        Next
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    }
+</div>
+
+    }
+</div>

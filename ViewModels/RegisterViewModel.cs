@@ -1,6 +1,7 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
+using Height8.RegistrationManagement.Validation;
 
 namespace Height8.RegistrationManagement.ViewModels
 {
@@ -29,6 +30,7 @@ namespace Height8.RegistrationManagement.ViewModels
 
         [Required]
         [DataType(DataType.Date)]
+        [NotFutureDate]
         public DateTime? DateOfBirth { get; set; }
 
         [Required]
