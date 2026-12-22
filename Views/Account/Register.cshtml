@@ -146,47 +146,56 @@
     </form>
 </div>
 
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const stateDropdown = document.getElementById("StateId");
-        const cityDropdown = document.getElementById("CityId");
+        const stateDropdown =
+            document.getElementById("StateId") as HTMLSelectElement | null;
 
-        stateDropdown.addEventListener("change", async function () {
+        const cityDropdown =
+            document.getElementById("CityId") as HTMLSelectElement | null;
 
-            const stateId = this.value;
+        if (stateDropdown && cityDropdown) {
 
-            cityDropdown.innerHTML =
-                '<option value="">Loading cities...</option>';
+            stateDropdown.addEventListener("change", async function () {
 
-            cityDropdown.disabled = true;
+                const stateId = stateDropdown.value;
 
-            if (!stateId) {
                 cityDropdown.innerHTML =
-                    '<option value="">Select State First</option>';
-                return;
-            }
+                    '<option value="">Loading cities...</option>';
 
-            const response = await fetch(
-                `/Account/GetCities?stateId=${stateId}`
-            );
+                cityDropdown.disabled = true;
 
-            const cities = await response.json();
+                if (!stateId) {
+                    cityDropdown.innerHTML =
+                        '<option value="">Select State First</option>';
+                    return;
+                }
 
-            cityDropdown.innerHTML =
-                '<option value="">Select City</option>';
+                const response = await fetch(
+                    `/Account/GetCities?stateId=${stateId}`
+                );
 
-            cities.forEach(city => {
-                const option = document.createElement("option");
+                const cities: { id: number; name: string }[] =
+                    await response.json();
 
-                option.value = city.id;
-                option.textContent = city.name;
+                cityDropdown.innerHTML =
+                    '<option value="">Select City</option>';
 
-                cityDropdown.appendChild(option);
+                cities.forEach((city: { id: number; name: string }) => {
+
+                    const option = document.createElement("option");
+
+                    option.value = city.id.toString();
+                    option.textContent = city.name;
+
+                    cityDropdown.appendChild(option);
+                });
+
+                cityDropdown.disabled = false;
             });
-
-            cityDropdown.disabled = false;
-        });
+        }
     </script>
 }

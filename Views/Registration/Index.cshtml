@@ -31,6 +31,10 @@
                         <th>Pincode</th>
                         <th>Hobbies</th>
                         <th>Documents</th>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <th>Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -45,6 +49,24 @@
                             <td>@registration.Pincode</td>
                             <td>@registration.Hobbies</td>
                             <td>@registration.Documents.Count</td>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <td>
+                                    <a asp-controller="Registration"
+                                       asp-action="Edit"
+                                       asp-route-id="@registration.Id"
+                                       class="btn btn-warning btn-sm">
+                                        Edit
+                                    </a>
+
+                                    <a asp-controller="Registration"
+                                       asp-action="Delete"
+                                       asp-route-id="@registration.Id"
+                                       class="btn btn-danger btn-sm">
+                                        Delete
+                                    </a>
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

@@ -1,0 +1,169 @@
+﻿@model Height8.RegistrationManagement.ViewModels.EditRegistrationViewModel
+
+@{
+    ViewData["Title"] = "Edit Registration";
+}
+
+<div class="container mt-4">
+
+    <h2>Edit Registration</h2>
+
+    <form asp-controller="Registration"
+          asp-action="Edit"
+          method="post"
+          enctype="multipart/form-data">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" type="date" class="form-control" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+        
+        <!-- Gender -->
+        <div class="mb-3">
+            <label class="form-label">Gender</label>
+
+            <div>
+                <input type="radio" asp-for="Gender" value="Male" />
+                <label>Male</label>
+
+                <input type="radio" asp-for="Gender" value="Female" />
+                <label>Female</label>
+
+                <input type="radio" asp-for="Gender" value="Other" />
+                <label>Other</label>
+            </div>
+
+            <span asp-validation-for="Gender" class="text-danger"></span>
+        </div>
+
+        <!-- Hobbies -->
+        <div class="mb-3">
+            <label class="form-label">Hobbies</label>
+
+            @{
+                var hobbiesList = new[] { "Reading", "Music", "Sports", "Traveling" };
+            }
+
+            @foreach (var hobby in hobbiesList)
+            {
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="Hobbies"
+                           value="@hobby"
+                           checked="@(Model.Hobbies.Contains(hobby))" />
+
+                    <label class="form-check-label">@hobby</label>
+                </div>
+            }
+
+            <span asp-validation-for="Hobbies" class="text-danger"></span>
+        </div>
+
+        <!-- Address -->
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address" class="form-control"></textarea>
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        
+        <!-- State -->
+        <div class="mb-3">
+            <label asp-for="StateId" class="form-label">State</label>
+
+            <select asp-for="StateId"
+                    asp-items="Model.States"
+                    class="form-select"
+                    id="StateId">
+                <option value="">Select State</option>
+            </select>
+
+            <span asp-validation-for="StateId" class="text-danger"></span>
+        </div>
+
+        <!-- City -->
+        <select asp-for="CityId"
+                class="form-select"
+                id="CityId"
+                data-selected-city="@Model.CityId">
+
+            <option value="">Select City</option>
+
+        </select>
+
+        <!-- Existing Documents -->
+        <div class="mb-3">
+            <label class="form-label">Existing Documents</label>
+
+            @if (Model.ExistingDocuments.Any())
+            {
+                @foreach (var document in Model.ExistingDocuments)
+                {
+                    <div class="form-check mb-2">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="DocumentsToDelete"
+                               value="@document.Id"
+                               id="document_@document.Id" />
+
+                        <label class="form-check-label"
+                               for="document_@document.Id">
+
+                            @document.OriginalFileName
+
+                            (@(Math.Round(document.FileSize / 1024.0, 2)) KB)
+
+                            <span class="text-danger">Delete</span>
+
+                        </label>
+
+                    </div>
+                }
+            }
+            else
+            {
+                <p>No documents uploaded.</p>
+            }
+        </div>
+
+        <span asp-validation-for="CityId" class="text-danger"></span>
+
+        <!-- Pincode -->
+        <div class="mb-3">
+            <label asp-for="Pincode" class="form-label"></label>
+            <input asp-for="Pincode" class="form-control" />
+            <span asp-validation-for="Pincode" class="text-danger"></span>
+        </div>
+
+
+
+        <button type="submit" class="btn btn-primary">
+            Save Changes
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form> 
+
+</div>
+
+@section Scripts {
+    <script src="~/js/registration-edit.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}
