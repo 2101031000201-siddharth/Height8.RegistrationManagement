@@ -1,4 +1,4 @@
-﻿@model IEnumerable<Height8.RegistrationManagement.Models.Registration>
+@model IEnumerable<Height8.RegistrationManagement.Models.Registration>
 
 @{
     ViewData["Title"] = "My Registrations";
@@ -48,7 +48,28 @@
                             <td>@registration.City.Name</td>
                             <td>@registration.Pincode</td>
                             <td>@registration.Hobbies</td>
-                            <td>@registration.Documents.Count</td>
+                            <td>
+                                @if (registration.Documents.Any())
+                                {
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var doc in registration.Documents)
+                                        {
+                                            <li>
+                                                <a asp-controller="Registration"
+                                                   asp-action="DownloadDocument"
+                                                   asp-route-id="@doc.Id"
+                                                   target="_blank">
+                                                    @doc.OriginalFileName
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span>None</span>
+                                }
+                            </td>
                             @if (User.IsInRole("Admin"))
                             {
                                 <td>

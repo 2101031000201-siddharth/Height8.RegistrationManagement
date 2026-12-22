@@ -1,4 +1,4 @@
-﻿@model Height8.RegistrationManagement.ViewModels.EditRegistrationViewModel
+@model Height8.RegistrationManagement.ViewModels.EditRegistrationViewModel
 
 @{
     ViewData["Title"] = "Edit Registration";
@@ -127,7 +127,15 @@
 
                             (@(Math.Round(document.FileSize / 1024.0, 2)) KB)
 
-                            <span class="text-danger">Delete</span>
+                            <a asp-controller="Registration"
+                               asp-action="DownloadDocument"
+                               asp-route-id="@document.Id"
+                               target="_blank"
+                               class="ms-2">
+                                Download
+                            </a>
+
+                            <span class="text-danger ms-2">Delete</span>
 
                         </label>
 
@@ -138,6 +146,13 @@
             {
                 <p>No documents uploaded.</p>
             }
+        </div>
+
+        <!-- Upload New Documents -->
+        <div class="mb-3">
+            <label asp-for="NewDocuments" class="form-label">Upload New Documents (PDF, JPG, JPEG, PNG; max 5 MB each)</label>
+            <input asp-for="NewDocuments" type="file" multiple class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+            <span asp-validation-for="NewDocuments" class="text-danger"></span>
         </div>
 
         <span asp-validation-for="CityId" class="text-danger"></span>

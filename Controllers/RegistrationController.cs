@@ -1,4 +1,4 @@
-﻿
+
 using Height8.RegistrationManagement.Data;
 using Height8.RegistrationManagement.Identity;
 using Height8.RegistrationManagement.Models;
@@ -164,6 +164,38 @@ namespace Height8.RegistrationManagement.Controllers
                 }
             }
 
+            // 2b. Validate newly uploaded documents (optional during edit).
+            var allowedExtensions = new[] { ".pdf", ".jpg", ".jpeg", ".png" };
+            const long maxFileSize = 5 * 1024 * 1024;
+
+            foreach (var file in model.NewDocuments ?? new List<IFormFile>())
+            {
+                if (file.Length == 0)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.NewDocuments),
+                        "Empty files are not allowed.");
+                    break;
+                }
+
+                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.NewDocuments),
+                        "Only PDF, JPG, JPEG and PNG files are allowed.");
+                    break;
+                }
+
+                if (file.Length > maxFileSize)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.NewDocuments),
+                        "Each file must be 5 MB or smaller.");
+                    break;
+                }
+            }
+
             // 3. Reload data if validation fails.
             if (!ModelState.IsValid)
             {
@@ -214,7 +246,38 @@ namespace Height8.RegistrationManagement.Controllers
                 _context.RegistrationDocuments.Remove(document);
             }
 
-            // 5. Update registration fields.
+            // 5. Save newly uploaded documents.
+            if (model.NewDocuments != null && model.NewDocuments.Count > 0)
+            {
+                Directory.CreateDirectory(uploadFolder);
+
+                foreach (var file in model.NewDocuments)
+                {
+                    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    var storedFileName = Guid.NewGuid().ToString() + extension;
+                    var filePath = Path.Combine(uploadFolder, storedFileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.CreateNew))
+                    {
+                        await file.CopyToAsync(stream);
+                    }
+
+                    var newDocument = new RegistrationDocument
+                    {
+                        OriginalFileName = Path.GetFileName(file.FileName),
+                        StoredFileName = storedFileName,
+                        ContentType = string.IsNullOrWhiteSpace(file.ContentType)
+                            ? "application/octet-stream"
+                            : file.ContentType,
+                        FileSize = file.Length,
+                        RegistrationId = registration.Id
+                    };
+
+                    _context.RegistrationDocuments.Add(newDocument);
+                }
+            }
+
+            // 6. Update registration fields.
             registration.Name = model.Name;
             registration.DateOfBirth = model.DateOfBirth!.Value;
             registration.Gender = model.Gender;
@@ -240,6 +303,96 @@ namespace Height8.RegistrationManagement.Controllers
                 "Registration updated successfully.";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Delete Registration
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var registration = await _context.Registrations
+                .Include(r => r.State)
+                .Include(r => r.City)
+                .Include(r => r.Documents)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (registration == null)
+                return NotFound();
+
+            return View(registration);
+        }
+
+        // POST: Delete Registration
+        [Authorize(Roles = "Admin")]
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var registration = await _context.Registrations
+                .Include(r => r.Documents)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (registration == null)
+                return NotFound();
+
+            var uploadFolder = Path.Combine(
+                _environment.ContentRootPath,
+                "UploadedDocuments");
+
+            var filePaths = registration.Documents
+                .Select(d => Path.Combine(uploadFolder, Path.GetFileName(d.StoredFileName)))
+                .ToList();
+
+            _context.RegistrationDocuments.RemoveRange(registration.Documents);
+            _context.Registrations.Remove(registration);
+
+            await _context.SaveChangesAsync();
+
+            foreach (var filePath in filePaths)
+            {
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+            }
+
+            TempData["SuccessMessage"] = "Registration deleted successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Download Document
+        [HttpGet]
+        public async Task<IActionResult> DownloadDocument(int id)
+        {
+            var document = await _context.RegistrationDocuments
+                .Include(d => d.Registration)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (document == null)
+                return NotFound();
+
+            if (!User.IsInRole("Admin"))
+            {
+                var userId = _userManager.GetUserId(User);
+                if (document.Registration.ApplicationUserId != userId)
+                    return Forbid();
+            }
+
+            var uploadFolder = Path.Combine(
+                _environment.ContentRootPath,
+                "UploadedDocuments");
+
+            var safeFileName = Path.GetFileName(document.StoredFileName);
+            var filePath = Path.Combine(uploadFolder, safeFileName);
+
+            if (!System.IO.File.Exists(filePath))
+                return NotFound("The requested document could not be found.");
+
+            var contentType = string.IsNullOrWhiteSpace(document.ContentType)
+                ? "application/octet-stream"
+                : document.ContentType;
+
+            return PhysicalFile(filePath, contentType, document.OriginalFileName);
         }
     }
 }

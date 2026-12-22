@@ -1,0 +1,49 @@
+@model Height8.RegistrationManagement.Models.Registration
+
+@{
+    ViewData["Title"] = "Delete Registration";
+}
+
+<div class="container mt-4">
+    <h2 class="text-danger">Delete Registration</h2>
+    <p>Are you sure you want to delete this registration? This will also permanently delete its uploaded documents.</p>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Name</dt>
+                <dd class="col-sm-9">@Model.Name</dd>
+
+                <dt class="col-sm-3">Date of Birth</dt>
+                <dd class="col-sm-9">@Model.DateOfBirth.ToString("dd-MM-yyyy")</dd>
+
+                <dt class="col-sm-3">Gender</dt>
+                <dd class="col-sm-9">@Model.Gender</dd>
+
+                <dt class="col-sm-3">Hobbies</dt>
+                <dd class="col-sm-9">@Model.Hobbies</dd>
+
+                <dt class="col-sm-3">Address</dt>
+                <dd class="col-sm-9">@Model.Address</dd>
+
+                <dt class="col-sm-3">State</dt>
+                <dd class="col-sm-9">@Model.State.Name</dd>
+
+                <dt class="col-sm-3">City</dt>
+                <dd class="col-sm-9">@Model.City.Name</dd>
+
+                <dt class="col-sm-3">Pincode</dt>
+                <dd class="col-sm-9">@Model.Pincode</dd>
+
+                <dt class="col-sm-3">Documents</dt>
+                <dd class="col-sm-9">@Model.Documents.Count file(s)</dd>
+            </dl>
+        </div>
+    </div>
+
+    <form asp-controller="Registration" asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
