@@ -237,7 +237,8 @@ namespace Height8.RegistrationManagement.Controllers
             // Save document metadata
             await _context.SaveChangesAsync();
 
-            return Content("Registration and documents saved successfully.");
+            TempData["SuccessMessage"] = "Registration successful. Please log in.";
+            return RedirectToAction(nameof(Login));
         }
 
         // Login
