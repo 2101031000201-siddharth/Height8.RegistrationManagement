@@ -1,4 +1,4 @@
-﻿
+
 using Height8.RegistrationManagement.Data;
 using Height8.RegistrationManagement.Identity;
 using Height8.RegistrationManagement.Models;
@@ -265,7 +265,7 @@ namespace Height8.RegistrationManagement.Controllers
 
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Registration");
+                return RedirectToAction("Index", "Home");
             }
 
             ModelState.AddModelError(
