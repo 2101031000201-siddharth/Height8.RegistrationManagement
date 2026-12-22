@@ -1,4 +1,4 @@
-﻿@model Height8.RegistrationManagement.ViewModels.RegisterViewModel
+@model Height8.RegistrationManagement.ViewModels.RegisterViewModel
 
 @{
     ViewData["Title"] = "Register";
@@ -151,11 +151,8 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const stateDropdown =
-            document.getElementById("StateId") as HTMLSelectElement | null;
-
-        const cityDropdown =
-            document.getElementById("CityId") as HTMLSelectElement | null;
+        const stateDropdown = document.getElementById("StateId");
+        const cityDropdown = document.getElementById("CityId");
 
         if (stateDropdown && cityDropdown) {
 
@@ -178,13 +175,12 @@
                     `/Account/GetCities?stateId=${stateId}`
                 );
 
-                const cities: { id: number; name: string }[] =
-                    await response.json();
+                const cities = await response.json();
 
                 cityDropdown.innerHTML =
                     '<option value="">Select City</option>';
 
-                cities.forEach((city: { id: number; name: string }) => {
+                cities.forEach((city) => {
 
                     const option = document.createElement("option");
 
