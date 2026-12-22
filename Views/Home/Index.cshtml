@@ -1,8 +1,64 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-5">
+    <div class="p-5 mb-4 bg-light rounded-3 border">
+        <div class="container-fluid py-3">
+            <h1 class="display-5 fw-bold">Height8 Registration Management</h1>
+            <p class="col-md-8 fs-5 text-muted">
+                Submit your registration, upload supporting documents, and manage your inquiries in one place.
+            </p>
+            <div class="mt-4 d-flex gap-2">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Registration" asp-action="Index" class="btn btn-primary btn-lg">
+                        @(User.IsInRole("Admin") ? "Manage Registrations" : "View My Registrations")
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">
+                        Register Now
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg">
+                        Login
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Easy Registration</h5>
+                    <p class="card-text text-muted">
+                        Complete your personal and address details with cascading state and city selection.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Document Uploads</h5>
+                    <p class="card-text text-muted">
+                        Securely attach and download PDF, JPG, and PNG documents with your registration.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Role-Based Access</h5>
+                    <p class="card-text text-muted">
+                        Users can view their own records, while administrators can review, edit, and manage all entries.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
