@@ -1,15 +1,64 @@
 @model IEnumerable<Height8.RegistrationManagement.Models.Registration>
 
 @{
-    ViewData["Title"] = "My Registrations";
+    ViewData["Title"] = User.IsInRole("Admin") ? "All Registrations" : "My Registrations";
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
     int pageSize = ViewBag.PageSize;
     int[] allowedPageSizes = ViewBag.AllowedPageSizes;
+    string? searchTerm = ViewBag.SearchTerm;
+    string? gender = ViewBag.Gender;
+    string sortBy = ViewBag.SortBy ?? "id";
+    string sortOrder = ViewBag.SortOrder ?? "asc";
+
+    string NextOrder(string column) =>
+        (sortBy == column && sortOrder == "asc") ? "desc" : "asc";
+
+    string SortIndicator(string column) =>
+        sortBy == column ? (sortOrder == "asc" ? " ▲" : " ▼") : "";
 }
 
 <div class="container mt-4">
-    <h2>My Registrations</h2>
+    <h2>@ViewData["Title"]</h2>
+
+    @if (User.IsInRole("Admin"))
+    {
+    <form asp-controller="Registration" asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+        <input type="hidden" name="pageNumber" value="1" />
+        <input type="hidden" name="searchTerm" value="@searchTerm" />
+        <input type="hidden" name="gender" value="@gender" />
+        <input type="hidden" name="sortBy" value="@sortBy" />
+        <input type="hidden" name="sortOrder" value="@sortOrder" />
+        <input type="hidden" name="pageSize" value="@pageSize" />
+        <input type="hidden" name="sortBy" value="@sortBy" />
+        <input type="hidden" name="sortOrder" value="@sortOrder" />
+
+        <div class="col-md-5">
+            <label for="searchTerm" class="form-label">Search</label>
+            <input type="text"
+                   id="searchTerm"
+                   name="searchTerm"
+                   value="@searchTerm"
+                   class="form-control"
+                   placeholder="Name, State, City, or Pincode" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="gender" class="form-label">Gender</label>
+            <select id="gender" name="gender" class="form-select">
+                <option value="">All Genders</option>
+                <option value="Male" selected="@(gender == "Male")">Male</option>
+                <option value="Female" selected="@(gender == "Female")">Female</option>
+                <option value="Other" selected="@(gender == "Other")">Other</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-controller="Registration" asp-action="Index" asp-route-pageSize="@pageSize" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+    }
 
     @if (!Model.Any())
     {
@@ -23,11 +72,55 @@
             <table class="table table-bordered table-striped">
                 <thead class="table-dark">
                     <tr>
-                        <th>Name</th>
-                        <th>Date of Birth</th>
+                        <th>
+                            <a class="text-white text-decoration-none"
+                               asp-action="Index"
+                               asp-route-pageNumber="1"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               asp-route-gender="@gender"
+                               asp-route-sortBy="name"
+                               asp-route-sortOrder="@NextOrder("name")">
+                                Name@(SortIndicator("name"))
+                            </a>
+                        </th>
+                        <th>
+                            <a class="text-white text-decoration-none"
+                               asp-action="Index"
+                               asp-route-pageNumber="1"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               asp-route-gender="@gender"
+                               asp-route-sortBy="dob"
+                               asp-route-sortOrder="@NextOrder("dob")">
+                                Date of Birth@(SortIndicator("dob"))
+                            </a>
+                        </th>
                         <th>Gender</th>
-                        <th>State</th>
-                        <th>City</th>
+                        <th>
+                            <a class="text-white text-decoration-none"
+                               asp-action="Index"
+                               asp-route-pageNumber="1"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               asp-route-gender="@gender"
+                               asp-route-sortBy="state"
+                               asp-route-sortOrder="@NextOrder("state")">
+                                State@(SortIndicator("state"))
+                            </a>
+                        </th>
+                        <th>
+                            <a class="text-white text-decoration-none"
+                               asp-action="Index"
+                               asp-route-pageNumber="1"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               asp-route-gender="@gender"
+                               asp-route-sortBy="city"
+                               asp-route-sortOrder="@NextOrder("city")">
+                                City@(SortIndicator("city"))
+                            </a>
+                        </th>
                         <th>Pincode</th>
                         <th>Hobbies</th>
                         <th>Documents</th>
@@ -102,6 +195,10 @@
           method="get">
 
         <input type="hidden" name="pageNumber" value="1" />
+        <input type="hidden" name="searchTerm" value="@searchTerm" />
+        <input type="hidden" name="gender" value="@gender" />
+        <input type="hidden" name="sortBy" value="@sortBy" />
+        <input type="hidden" name="sortOrder" value="@sortOrder" />
 
         <label for="pageSize">Records per page:</label>
 
@@ -135,7 +232,11 @@
                     <a class="page-link"
                        asp-action="Index"
                        asp-route-pageNumber="@(currentPage - 1)"
-                       asp-route-pageSize="@pageSize">
+                       asp-route-pageSize="@pageSize"
+                       asp-route-searchTerm="@searchTerm"
+                       asp-route-gender="@gender"
+                       asp-route-sortBy="@sortBy"
+                       asp-route-sortOrder="@sortOrder">
                         Previous
                     </a>
                 </li>

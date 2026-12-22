@@ -32,7 +32,11 @@ namespace Height8.RegistrationManagement.Controllers
         // Registration List
         public async Task<IActionResult> Index(
             int pageNumber = 1,
-            int pageSize = 5)
+            int pageSize = 5,
+            string? searchTerm = null,
+            string? gender = null,
+            string sortBy = "id",
+            string sortOrder = "asc")
         {
             // Start with all registrations
             IQueryable<Registration> query = _context.Registrations;
@@ -45,6 +49,21 @@ namespace Height8.RegistrationManagement.Controllers
                 // Normal user can see only their own registrations
                 query = query.Where(
                     r => r.ApplicationUserId == userId);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim();
+                query = query.Where(r =>
+                    r.Name.Contains(term) ||
+                    r.Pincode.Contains(term) ||
+                    r.State.Name.Contains(term) ||
+                    r.City.Name.Contains(term));
+            }
+
+            if (!string.IsNullOrWhiteSpace(gender))
+            {
+                query = query.Where(r => r.Gender == gender);
             }
 
             int[] allowedPageSizes = { 5, 10, 20 };
@@ -65,12 +84,28 @@ namespace Height8.RegistrationManagement.Controllers
             if (totalPages > 0)
                 pageNumber = Math.Min(pageNumber, totalPages);
 
+            var normalizedSortBy = sortBy?.ToLowerInvariant() ?? "id";
+            var normalizedSortOrder = sortOrder?.ToLowerInvariant() == "desc" ? "desc" : "asc";
+
+            query = (normalizedSortBy, normalizedSortOrder) switch
+            {
+                ("name", "desc") => query.OrderByDescending(r => r.Name),
+                ("name", _) => query.OrderBy(r => r.Name),
+                ("dob", "desc") => query.OrderByDescending(r => r.DateOfBirth),
+                ("dob", _) => query.OrderBy(r => r.DateOfBirth),
+                ("state", "desc") => query.OrderByDescending(r => r.State.Name),
+                ("state", _) => query.OrderBy(r => r.State.Name),
+                ("city", "desc") => query.OrderByDescending(r => r.City.Name),
+                ("city", _) => query.OrderBy(r => r.City.Name),
+                (_, "desc") => query.OrderByDescending(r => r.Id),
+                _ => query.OrderBy(r => r.Id)
+            };
+
             // Fetch records for the requested page
             var registrations = await query
                 .Include(r => r.State)
                 .Include(r => r.City)
                 .Include(r => r.Documents)
-                .OrderBy(r => r.Id)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
@@ -79,6 +114,10 @@ namespace Height8.RegistrationManagement.Controllers
             ViewBag.TotalPages = totalPages;
             ViewBag.PageSize = pageSize;
             ViewBag.AllowedPageSizes = allowedPageSizes;
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.Gender = gender;
+            ViewBag.SortBy = normalizedSortBy;
+            ViewBag.SortOrder = normalizedSortOrder;
 
             return View(registrations);
         }
